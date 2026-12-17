@@ -1,0 +1,24 @@
+{
+  "fixture": "Two generated local tabs, 440 Hz target / 1100 Hz excluded",
+  "states": 42,
+  "frames": 16,
+  "captions": [
+    "测试原生字幕"
+  ],
+  "revisions": [
+    1792825587597,
+    1792825587599,
+    1792825587601,
+    1792825587602
+  ],
+  "paused": false,
+  "frame_size": [
+    569,
+    332
+  ],
+  "samples": 65600,
+  "rms": 2275.42626953125,
+  "peak_hz": 440.00000000000006,
+  "other_to_target_ratio": 0.00016608920061657664,
+  "stopped_on_desktop_disconnect": true
+}

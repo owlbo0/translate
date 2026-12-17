@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Tranlate — Phụ đề Song ngữ Realtime</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #12141c;
+      --card: #1a1d29;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #8b74ff;
+      --accent-hover: #9f8bff;
+      --text: #f3f4f8;
+      --muted: #a1a7bb;
+      --ok: #5be49b;
+      --err: #ff7b7b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      width: 376px;
+      padding: 11px 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-block-end: 9px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .page-pill {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(139, 116, 255, 0.18);
+      color: #d4cbff;
+      font-weight: 600;
+    }
+
+    fieldset {
+      margin: 0 0 9px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+
+    legend {
+      padding: 0 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-block-end: 8px;
+    }
+
+    .form-group:last-child {
+      margin-block-end: 0;
+    }
+
+    label {
+      display: block;
+      margin-block-end: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #dde1ee;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    select,
+    input[type="text"],
+    input[type="password"],
+    input[type="url"] {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #10121a;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      accent-color: var(--accent);
+    }
+
+    input:invalid:user-invalid {
+      border-color: var(--err);
+    }
+
+    select:focus-visible,
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toggle-row label {
+      margin: 0;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .radio-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .radio-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #11141e;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .radio-chip input[type="radio"] {
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .key-wrap {
+      display: flex;
+      gap: 6px;
+    }
+
+    .key-wrap input {
+      flex: 1;
+    }
+
+    .btn-ghost {
+      min-height: 38px;
+      padding: 0 10px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      background: var(--accent);
+      color: #0e0f16;
+      border: none;
+      border-radius: 8px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hint {
+      display: block;
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    details.advanced-pair {
+      margin-top: 8px;
+    }
+
+    details.advanced-pair summary {
+      font-size: 11.5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.advanced-pair[open] summary {
+      margin-bottom: 6px;
+    }
+
+    #status {
+      margin: 8px 0 0;
+      min-height: 20px;
+      font-size: 12.5px;
+      color: var(--ok);
+      white-space: pre-wrap;
+    }
+
+    #status[data-error="true"] {
+      color: var(--err);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tranlate · Phụ đề Song ngữ</h1>
+    <span id="pageBadge" class="page-pill">Tự động trên mọi web</span>
+  </header>
+
+  <form id="settingsForm" action="#" method="POST" novalidate>
+    <fieldset>
+      <legend>Hiển thị trong khung phát video</legend>
+
+      <div class="form-group toggle-row">
+        <label for="enabled">Bật phụ đề song ngữ tự động trên trang web</label>
+        <input type="checkbox" id="enabled" name="enabled" checked>
+      </div>
+
+      <div class="form-group">
+        <label>Chế độ dòng chữ</label>
+        <div class="radio-group" role="radiogroup" aria-label="Chế độ hiển thị phụ đề">
+          <label class="radio-chip" for="modeBilingual">
+            <input type="radio" id="modeBilingual" name="displayMode" value="bilingual" checked>
+            Song ngữ
+          </label>
+          <label class="radio-chip" for="modeTarget">
+            <input type="radio" id="modeTarget" name="displayMode" value="target">
+            Chỉ dịch
+          </label>
+          <label class="radio-chip" for="modeSource">
+            <input type="radio" id="modeSource" name="displayMode" value="source">
+            Chỉ gốc
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group row-2">
+        <div>
+          <label for="sourceLanguage">Ngôn ngữ gốc</label>
+          <select id="sourceLanguage" name="sourceLanguage">
+            <option value="auto">Tự phát hiện</option>
+            <option value="en">Tiếng Anh</option>
+            <option value="zh-CN">Tiếng Trung (Giản thể)</option>
+            <option value="zh-TW">Tiếng Trung (Phồn thể)</option>
+            <option value="ja">Tiếng Nhật</option>
+            <option value="ko">Tiếng Hàn</option>
+            <option value="fr">Tiếng Pháp</option>
+            <option value="de">Tiếng Đức</option>
+            <option value="es">Tiếng Tây Ban Nha</option>
+            <option value="ru">Tiếng Nga</option>
+            <option value="th">Tiếng Thái</option>
+            <option value="vi">Tiếng Việt</option>
+          </select>
+        </div>
+        <div>
+          <label for="targetLanguage">Dịch sang</label>
+          <select id="targetLanguage" name="targetLanguage">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">Tiếng Anh</option>
+            <option value="zh-CN">Tiếng Trung</option>
+            <option value="ja">Tiếng Nhật</option>
+            <option value="ko">Tiếng Hàn</option>
+            <option value="fr">Tiếng Pháp</option>
+            <option value="de">Tiếng Đức</option>
+            <option value="es">Tiếng Tây Ban Nha</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="fontScale">Cỡ chữ trong video: <span id="fontScaleLabel">100%</span></label>
+        <div class="range-wrap">
+          <input type="range" id="fontScale" name="fontScale" min="0.7" max="1.6" step="0.05" value="1">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Engine dịch thuật (Pre-translate cả bài)</legend>
+
+      <div class="form-group">
+        <label for="provider">Nguồn dịch</label>
+        <select id="provider" name="provider" aria-describedby="providerHint">
+          <option value="gtx">Dịch nhanh miễn phí (Không cần API key)</option>
+          <option value="gemini">Google Gemini AI (Dịch chuẩn ngữ cảnh &amp; thành ngữ)</option>
+          <option value="openrouter">OpenRouter API</option>
+          <option value="deepseek">DeepSeek API</option>
+          <option value="custom">API tương thích OpenAI (Custom)</option>
+        </select>
+        <span id="providerHint" class="hint">Video có sub (YouTube, Bilibili, Coursera, VTT) được tải trước và dịch theo lô với độ trễ 0 giây.</span>
+      </div>
+
+      <div id="llmFields" hidden>
+        <div class="form-group" id="baseUrlGroup" hidden>
+          <label for="baseUrl">Base URL (HTTPS)</label>
+          <input type="url" id="baseUrl" name="baseUrl" placeholder="https://api.example.com/v1"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </div>
+
+        <div class="form-group">
+          <label for="model">Model ID</label>
+          <input type="text" id="model" name="model" placeholder="gemini-2.5-flash"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </div>
+
+        <div class="form-group">
+          <label for="apiKey">API Key</label>
+          <div class="key-wrap">
+            <input type="password" id="apiKey" name="apiKey" placeholder="Dán API key của bạn"
+                   autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false">
+            <button type="button" id="toggleApiKey" class="btn-ghost" aria-pressed="false" aria-label="Hiện API key">Hiện</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" id="saveSettings" class="btn-primary">Lưu cấu hình phụ đề</button>
+    </fieldset>
+  </form>
+
+  <fieldset>
+    <legend>Dịch truyện tranh &amp; ảnh trên web (&lt;img&gt; / &lt;canvas&gt;)</legend>
+    <div class="form-group">
+      <button type="button" id="translateArticle" class="btn-primary">Dịch bài viết đang xem</button>
+      <button type="button" id="translateImagesBtn" class="btn-primary">📖 Dịch truyện / ảnh trên trang này</button>
+      <span class="hint">Đè chữ tiếng Việt trực tiếp lên bong bóng thoại &amp; ảnh, tự trôi mượt theo trang khi cuộn chuột.</span>
+    </div>
+    <div class="form-group toggle-row">
+      <label for="imageAutoScroll">Tự động dịch truyện/ảnh khi cuộn trang</label>
+      <input type="checkbox" id="imageAutoScroll" name="imageAutoScroll">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Video không có phụ đề rời (Douyin, TikTok, Hardsub)</legend>
+    <div class="btn-row" style="margin-top: 0;">
+      <button type="button" id="start" class="btn-primary">🎙️ Dịch Video Tab (OCR chữ cứng &amp; Âm thanh)</button>
+      <button type="button" id="stop" class="btn-ghost">Dừng</button>
+    </div>
+    <span class="hint">Tự động đọc phụ đề gắn cứng trong hình &amp; nhận diện giọng nói miễn phí (0 cần API key).</span>
+    <details class="advanced-pair">
+      <summary>Mã ghép nối thủ công (tuỳ chọn)</summary>
+      <div class="form-group">
+        <label for="token">Mã phiên cục bộ (chỉ điền khi ghép nối thủ công)</label>
+        <input type="text" id="token" name="pairing_code" placeholder="Để trống để tự động kết nối 1-click"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </div>
+    </details>
+  </fieldset>
+
+  <p id="status" role="status" aria-live="polite"></p>
+  <script src="popup.js"></script>
+</body>
+</html>

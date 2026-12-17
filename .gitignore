@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+graphify-out/
+*.log
+build/
+dist/
+*.spec
+*.exe
+*.zip
+.env
+models/
+.browser-test/
+.browser-profile-test/

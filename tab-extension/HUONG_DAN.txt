@@ -1,0 +1,29 @@
+TRANLATE 2.3 — PHỤ ĐỀ SONG NGỮ TRONG KHUNG VIDEO TRÊN MỌI WEBSITE
+
+1. Cài đặt / Cập nhật tiện ích trên Chrome hoặc Edge (116+):
+   - Mở chrome://extensions hoặc edge://extensions
+   - Bật Developer mode (Chế độ dành cho nhà phát triển)
+   - Bấm Load unpacked (Tải tiện ích đã giải nén) và chọn thư mục:
+     tab-extension trong thư mục đã giải nén
+   - Nếu đã cài bản cũ, bấm nút Reload (⟳) trên thẻ tiện ích Tranlate (tiện ích tự động gắn lại vào các tab YouTube/Bilibili/Douyin đang mở; với web khác chỉ cần bấm icon tiện ích hoặc F5 1 lần).
+
+2. Cách hoạt động theo 3 tầng tự động (mọi website):
+   - Tầng 1 (Dịch trước khi có track — YouTube, Bilibili có CC, Coursera, Udemy, TED, Vimeo, HTML5 WebVTT/SRT):
+     Tiện ích tự động bắt trọn file phụ đề của video, gộp câu hoàn chỉnh, dịch trước theo lô
+     có ngữ cảnh và vẽ khung phụ đề song ngữ 2 dòng ngay bên trong khung phát video (kể cả Toàn màn hình),
+     kèm hiệu ứng chữ xám -> trắng chạy khớp theo lời người nói.
+   - Tầng 2 (CC trực tiếp / Livestream có CC):
+     Tự động đọc dòng CC đang xuất hiện trong DOM và dịch ngay bên trong khung phát.
+   - Tầng 3 (Video KHÔNG có phụ đề — Douyin, TikTok, Raw Stream):
+     Bấm biểu tượng tiện ích -> Bấm "🎙️ Thu & Dịch âm thanh Tab":
+     + Cách A (Độc lập ngay trên trình duyệt, không cần mở app Python): Chọn nguồn dịch Google Gemini
+       và dán Gemini API Key trong tiện ích -> âm thanh riêng của tab được cắt câu theo nhịp nghỉ và hiện
+       phụ đề song ngữ trực tiếp bên trong video.
+     + Cách B (Kết nối 1-click với ứng dụng Tranlate trên máy): Mở Start.cmd ở chế độ "Một tab", bấm
+       Bắt đầu dịch rồi bấm nút trong tiện ích (tự động ghép nối không cần dán mã) để tận dụng thêm
+       OCR tự động đọc chữ cứng trên Douyin và ASR tiếng Trung cục bộ.
+
+3. Tuỳ chỉnh nhanh ngay trên khung phụ đề (kiểu Trancy):
+   - Kéo thả khung phụ đề lên/xuống trực tiếp trong khung video.
+   - Rê chuột lên khung phụ đề để chuyển nhanh: Song ngữ / Chỉ dịch / Chỉ gốc, tăng giảm cỡ chữ (A- / A+)
+     hoặc sao chép câu đang học.

@@ -1,0 +1,52 @@
+TRANLATE — DÙNG KEY CỦA NHÀ CUNG CẤP KHÁC
+
+Mở “API & từ vựng” trong ứng dụng:
+
+OPENROUTER
+1. Chọn OpenRouter hoặc dán key bắt đầu sk-or- để tự nhận diện.
+2. Dán API key. URL tự điền https://openrouter.ai/api/v1.
+3. Model mặc định openrouter/auto; có thể tải danh sách hoặc nhập model ID.
+4. Bấm Lưu, bắt đầu phiên dịch mới.
+
+DEEPSEEK
+1. Chọn DeepSeek.
+2. Dán API key. URL tự điền https://api.deepseek.com.
+3. Model mặc định deepseek-flash; có thể đổi theo model tài khoản được phép dùng.
+4. Bấm Lưu, bắt đầu phiên dịch mới.
+
+API TƯƠNG THÍCH OPENAI
+1. Chọn “API tương thích OpenAI”.
+2. Nhập Base URL, API key và model ID.
+3. Hỗ trợ endpoint chat/completions và models theo định dạng OpenAI.
+4. Có thể dán URL đầy đủ kết thúc /chat/completions; ứng dụng tự lấy Base URL.
+5. HTTP chỉ dùng cho localhost; dịch vụ từ xa dùng HTTPS.
+
+KHẢ NĂNG XỬ LÝ
+- CC có sẵn -> gửi văn bản tới API đã chọn.
+- OCR video -> nhận chữ trên máy rồi gửi văn bản đi dịch.
+- Ảnh/khoanh vùng/khung dịch màn hình -> RapidOCR trên máy rồi gửi chữ đi dịch.
+- Tiếng nói tiếng Trung -> chọn nguồn Tiếng Trung để dùng Vosk cục bộ.
+- Nguồn “Tự phát hiện” không tự bật Vosk tiếng Trung vì có thể là ngôn ngữ khác.
+- Với OpenRouter/DeepSeek/API chat tùy chỉnh, không gửi audio trực tiếp vào
+  chat/completions. Khi không có CC/OCR/ASR cục bộ phù hợp thì cần thêm bộ ASR.
+- Gemini giữ đường audio/ảnh trực tiếp trước đây.
+- Việc tên model xuất hiện trong danh sách không bảo đảm model có quyền gọi,
+  đủ số dư hoặc tuân thủ JSON. Có thể nhập model khác khi gặp lỗi.
+
+KEY VÀ CẤU HÌNH
+- Key lưu riêng theo nhà cung cấp trong Windows Credential Manager.
+- API tùy chỉnh lưu key riêng theo Base URL; đổi endpoint không tự mang key cũ sang.
+- Không ghi key vào QSettings, file dự án hoặc extension.
+- Cấu hình Gemini cũ được giữ; đổi nhà cung cấp không xóa key Gemini.
+- Đổi API áp dụng cho phiên video mới. Dừng phiên cũ rồi bắt đầu lại.
+- Bản dịch không tự đổi sang dịch vụ khác nếu nhà cung cấp đã chọn gặp lỗi.
+- Tải danh sách model gọi API của nhà cung cấp; chưa gửi nội dung dịch ở bước đó.
+
+TÀI LIỆU CHÍNH THỨC ĐÃ ĐỐI CHIẾU
+https://openrouter.ai/docs/api/api-reference/chat/send-chat-completion-request
+https://openrouter.ai/docs/api/api-reference/models/get-models
+https://api-docs.deepseek.com/
+
+KIỂM THỬ
+61 test Python và 13 subtests PASS ở thời điểm hoàn tất.
+Các test API dùng mock và endpoint localhost; chưa gọi dịch vụ thật bằng key cá nhân.

@@ -1,0 +1,72 @@
+{
+  "manifest_version": 3,
+  "name": "Tranlate — Phụ đề Song ngữ Realtime",
+  "version": "2.3.0",
+  "minimum_chrome_version": "116",
+  "description": "Hiển thị phụ đề song ngữ thời gian thực ngay trong khung video trên mọi website (YouTube, Bilibili, Douyin, TikTok, Coursera, HTML5).",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "tabCapture",
+    "offscreen",
+    "scripting",
+    "storage",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:19876/*",
+    "http://localhost:19876/*",
+    "https://clients5.google.com/*",
+    "https://translate.googleapis.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://openrouter.ai/*",
+    "https://api.deepseek.com/*",
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*",
+    "https://www.bilibili.com/*",
+    "https://*.douyin.com/*",
+    "https://*.tiktok.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Tranlate — Phụ đề Song ngữ Realtime",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["content/page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": [
+        "content/track-parser.js",
+        "content/renderer.js",
+        "content/subtitles.js",
+        "content/image-translator.js",
+        "content/article.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

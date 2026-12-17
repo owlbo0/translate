@@ -1,0 +1,79 @@
+TRANLATE — Dịch đa ngôn ngữ trên Windows
+
+BẢN CẬP NHẬT
+- Chạy Setup.cmd một lần nếu chưa có môi trường Python, sau đó mở Start.cmd.
+- Chọn nhà cung cấp và nhập API key trong app. Khi dùng extension trực tiếp,
+  lưu cấu hình nhà cung cấp và key trong popup của extension.
+- Khung dịch → Ảnh → Thay chữ trong vùng ảnh: chụp ảnh tĩnh và vẽ bản dịch
+  tại vị trí OCR. Cùng menu có Lưu ảnh PNG, Xem gốc và Sửa và ghi nhớ bản dịch.
+  Quy tắc ghi nhớ hiện áp dụng theo nguyên đoạn và cặp ngôn ngữ cho luồng Python.
+- Trên trang bài viết, mở popup extension → Dịch bài viết đang xem. Cuộn xuống
+  và bấm lại để dịch các đoạn tiếp theo.
+
+API ĐA NHÀ CUNG CẤP: API & từ vựng -> chọn OpenRouter/DeepSeek/Gemini
+hoặc API tương thích OpenAI -> dán key -> Lưu. Xem API_HUONG_DAN.txt.
+
+HỆ THỐNG MỚI: Thu riêng một tab bằng extension.
+Xem tab-extension\HUONG_DAN.txt để cài extension và ghép nối.
+Mặc định chọn “Một tab”; không cần chọn loa hoặc tab CDP ở chế độ này.
+Chọn nguồn Tiếng Trung để dùng ASR Vosk cục bộ đã cài.
+Phần hướng dẫn chọn loa bên dưới áp dụng chế độ dự phòng “Toàn bộ loa”.
+
+MỞ: nhấp đúp Start.cmd. Nếu chuyển sang máy khác, chạy Setup.cmd trước.
+
+1. Bấm API & từ vựng, nhập Gemini API key. Key lưu an toàn trong Windows Credential Manager.
+2. Kiểm tra key & tải danh sách model; chọn model hỗ trợ âm thanh (khuyên dùng gemini-2.5-flash).
+   Chọn ngôn ngữ nguồn và đích ở mục NGÔN NGỮ NGUỒN → NGÔN NGỮ ĐÍCH.
+   Nguồn mặc định là "Tự phát hiện ngôn ngữ"; khi có kết quả, mục "Đã phát hiện" hiện ngôn ngữ nhận diện.
+   Có 32 ngôn ngữ đích. Cặp ngôn ngữ được dùng chung cho video, phụ đề, khoanh vùng và khung dịch màn hình.
+   Dừng phiên dịch video trước khi đổi ngôn ngữ. Với khung dịch màn hình, có thể đổi trực tiếp từ bảng chính.
+   Bảng điều khiển tự xuống hàng khi cửa sổ hẹp; cuộn dọc để xem các phần phía dưới.
+3. Mở video Douyin/Bilibili/YouTube/MIT hoặc website khác theo hướng dẫn bên dưới. Chọn đúng loa/tai nghe đang phát tiếng.
+4. Đánh dấu cho phép gửi âm thanh/vùng ảnh đến Google.
+5. (Mới) Tích chọn "🔊 Lồng tiếng tiếng Việt" nếu muốn tự động thuyết minh giọng nói đè lên video.
+   - Chọn giọng: Hoài My (Nữ truyền cảm) hoặc Nam Minh (Nam phát thanh).
+   - Chọn tốc độ: +15% hoặc +25% để đọc bắt kịp tiết tấu nói nhanh của Douyin.
+6. Bấm "Bắt đầu dịch" và tận hưởng phụ đề nổi hoặc giọng thuyết minh tự động!
+
+Ctrl+Alt+T: chọn vùng màn hình để dịch chữ tức thì.
+Ctrl+Alt+O: hiện/ẩn phụ đề nổi.
+
+TÙY CHỈNH CHỮ VÀ NỀN PHỤ ĐỀ:
+- Trong mục KHUNG PHỤ ĐỀ NỔI: hai thanh riêng cho Cỡ chữ dịch (10–60 px) và Độ rõ khung (%).
+- Chọn font chữ từ các font đã cài trên máy.
+- Bấm Màu chữ / Màu nền chữ để chọn màu tùy ý; mã màu hiện ngay trên nút.
+- Thay đổi áp dụng ngay trên bản xem trước và phụ đề nổi, được lưu cho lần mở sau.
+
+KHUNG DỊCH MÀN HÌNH (chữ không copy được):
+- Bấm "Khung dịch màn hình" trên bảng chính; không cần bật nghe video.
+- Kéo thanh tiêu đề để đặt vùng chữ vào trong viền tím. Kéo bất kỳ cạnh hoặc góc nào để đổi kích thước.
+- Có thể kéo trực tiếp viền tím phía dưới để tăng/giảm chiều cao vùng đọc; thu nhỏ vừa một dòng hoặc mở rộng cả đoạn văn.
+- Ứng dụng dùng ngôn ngữ nguồn và đích đã chọn; với nguồn Tự phát hiện, khung hiển thị ngôn ngữ đã nhận diện.
+- Bản dịch hiện bên dưới vùng đọc. Nhận diện ảnh bằng Gemini hỗ trợ nhiều hệ chữ; OCR cục bộ phụ thuộc model đang cài.
+- Có thể bấm ứng dụng phía sau qua phần rỗng giữa khung. Bôi đen bản dịch để copy; rê chuột để xem chữ gốc.
+- Chỉ gửi ảnh khi vùng đọc ổn định và thay đổi, cách nhau ít nhất 4 giây. Ảnh được gửi đến Gemini và sử dụng quota API.
+- "Tạm dừng" ngừng gửi ảnh; nút X đóng khung. Đặt toàn bộ vùng đọc trong cùng một màn hình.
+- Khi kéo khung hoặc thay đổi nội dung, kết quả từ vùng cũ sẽ bị bỏ.
+
+DỊCH VIDEO TRÊN NHIỀU WEBSITE:
+1. Dán URL vào ô website, bấm "Mở website để dịch". App mở Chrome/Edge với hồ sơ riêng; có thể cần đăng nhập lại.
+2. Phát video và bật CC/phụ đề gốc nếu website có hỗ trợ.
+3. Bấm "Tải danh sách tab", chọn đúng tab cần dịch. Dừng phiên dịch trước khi đổi tab.
+4. Chọn ngôn ngữ nguồn/đích, chọn loa đang phát tiếng rồi bấm "Bắt đầu dịch".
+- Đọc phụ đề hiển thị của YouTube, Bilibili và các trình phát có cấu trúc tương thích; hỗ trợ textTracks của HTML5.
+- Với MIT/trang khóa học có video nhúng: thử đọc trong iframe truy cập được. Nếu không nhận được, mở video gốc trong tab riêng hoặc dùng OCR/âm thanh.
+- Douyin hoặc video có chữ dính vào ảnh: dùng OCR; video không có chữ dùng âm thanh.
+- Chọn tab chỉ xác định trình phát/phụ đề cần đồng bộ. Thu âm vẫn từ thiết bị đầu ra, nên tắt tiếng các tab/ứng dụng khác để tránh lẫn âm.
+- Website văn bản dùng "Khung dịch màn hình". Chưa có chức năng dịch toàn bộ DOM trang khi cuộn nhanh.
+
+CÁCH GIẢM ĐỘ TRỄ:
+- Ưu tiên bật CC gốc: dịch chữ tránh bước nhận dạng âm thanh. Kết nối trình duyệt được giữ lại giữa các lần đọc.
+- Với hardsub, khoanh sát vùng phụ đề để OCR ít chữ thừa hơn.
+- Với trang văn bản, dừng cuộn để vùng chữ ổn định; khung ảnh hiện giới hạn tối thiểu 4 giây giữa các lần gửi.
+- Tốc độ thực tế phụ thuộc nguồn chữ, mạng và model/API. Chưa có số đo độ trễ đầu-cuối trên video thật cho bản đa website.
+- Khi giọng đọc của app cất lên, bộ thu tạm ngắt để hạn chế thu lại tiếng dịch; có thể bỏ lỡ âm thanh nguồn trong khoảng này.
+
+KIỂM THỬ BẢN ĐA WEBSITE:
+- Kiểm thử tự động chọn đúng tab, iframe, chuyển trang/xóa phụ đề cũ, xử lý phản hồi CDP và các chức năng hiện có.
+- Kiểm tra JavaScript với dữ liệu mô phỏng: phụ đề DOM, textTracks, video nhúng, bỏ phụ đề ẩn.
+- Chưa xác nhận đầu-cuối trên từng website thật; trang yêu cầu đăng nhập, iframe tách tiến trình hoặc thay đổi cấu trúc có thể cần OCR/âm thanh dự phòng.

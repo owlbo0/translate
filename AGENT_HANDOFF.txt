@@ -1,0 +1,185 @@
+ĐẶC TẢ TRIỂN KHAI — TRANLATE
+Workspace: D:\obsidian\du-an\tranlate
+
+CẬP NHẬT YÊU CẦU — ƯU TIÊN CAO HƠN CÁC MỤC BÊN DƯỚI
+
+Người dùng xác nhận “local” nghĩa là ứng dụng cài trên máy, sử dụng API key
+do người dùng nhập để dịch. Các yêu cầu bắt buộc chạy offline/key trống bên
+dưới được thay bằng kiểm thử provider đã chọn với key hợp lệ. Mô hình offline
+là lựa chọn bổ sung. Không tự chuyển sang dịch vụ khác khi provider bị lỗi.
+
+Ưu tiên video có sẵn. Lấy toàn bộ track khi truy cập được, dịch trước cửa sổ
+cue sắp phát theo lô có ngữ cảnh, cache kết quả rồi hiển thị theo media time.
+Mục tiêu độ lệch hiển thị 0,2–0,5 giây sau bước chuẩn bị. Đo riêng thời gian
+chuẩn bị đầu video, độ trễ API, độ lệch phụ đề và độ lệch bắt đầu giọng đọc.
+Video thiếu track phải kiểm tra có thể đọc trước media hay chỉ OCR/ASR live.
+Không suy ra khả năng đọc trước chỉ vì video là bản ghi. Nếu cần đệm/dừng
+video để chuẩn bị, cung cấp lựa chọn rõ ràng cho người dùng.
+
+Lồng tiếng và phụ đề là hai đầu ra độc lập. Phát giọng không được ẩn/xóa chữ
+đang hợp lệ hoặc ngắt thu nguồn tab. Tua/đổi clip vẫn vô hiệu cả chữ và giọng
+của đoạn cũ. Kiểm thử thật YouTube, Douyin, Bilibili và bài The Hacker News.
+Giữ yêu cầu đa ngôn ngữ, thay chữ trên ảnh, từ điển cá nhân, dịch theo ngữ
+cảnh. API vẫn chịu quota của nhà cung cấp dù ứng dụng cài trên máy.
+
+Giao cho agent triển khai vào dự án hiện có. Hoàn thành theo thứ tự bên dưới.
+Đọc AGENTS.md của workspace và dùng CodeGraph trước khi tra mã được lập chỉ mục.
+Dùng quy trình realtime-translate cho phần video. Các chỉ tiêu trong tài liệu này
+là tiêu chí kiểm thử, không phải kết quả đo hiện tại.
+
+1. KẾT QUẢ NGƯỜI DÙNG CẦN THẤY
+
+- Kéo khung lên ảnh: chữ dịch xuất hiện ngay tại vị trí chữ gốc. Có nút xem bản
+  gốc tức thì. Khi xử lý ảnh tĩnh, có thể lưu một bản ảnh đã ghép chữ dịch.
+- Xem Douyin/Bilibili: phụ đề dịch bám video, đổi clip hoặc tua thì chữ và giọng
+  của đoạn trước biến mất. Video thiếu CC vẫn có đường dùng OCR hoặc ASR local.
+- Sửa một cách dịch rồi chọn “Ghi nhớ”. Lần sau bản dịch tự áp dụng quy tắc đó
+  trên khung ảnh, bài web và phụ đề. Giọng đọc lấy chính văn bản đã chỉnh.
+- Giữ đa ngôn ngữ, tự phát hiện nguồn và chọn đích. Chế độ Local không yêu cầu
+  Gemini/API key và không gửi nội dung sang cloud. Thiếu model/ngôn ngữ thì
+  hiển thị lý do và cách cài, không lén chuyển provider.
+
+2. BẢN ĐỒ MÃ HIỆN TẠI
+
+- lens.py: TranslationLens.scan chụp vùng, kiểm tra thay đổi của cảnh rồi trả
+  kết quả văn bản qua _translate_with_fallback. Đây là luồng desktop cần đổi
+  sang OCR có tọa độ và render tại chỗ.
+- tab-extension/content/image-translator.js: đã nhận các block và đặt bubble
+  lên ảnh. Tận dụng lớp bám vị trí, thay cách render bubble bằng chế độ che chữ
+  gốc rồi vẽ lại. Kiểm tra đường gửi request trong background.js/translator.js.
+- tab-extension/content/subtitles.js, player.js và player_sync.py: lấy trạng
+  thái trình phát/cue. tab_bridge.py, bridge_daemon.py, native_host.py: đường
+  nối extension với Python. Tái sử dụng cầu nối, tránh thêm một daemon mới.
+- workers.py, source_router.py, ocr_tracker.py, streaming_asr.py: điều phối
+  CC/OCR/âm thanh, theo dõi chữ và nhận dạng giọng nói. Kiểm tra model thực tế
+  từng ngôn ngữ. Model Vosk tiếng Trung trong repo không đại diện cho tất cả
+  ngôn ngữ hiện trên UI.
+- providers.py: điểm tạo provider. app.py: cài đặt và luồng desktop. tts.py:
+  Edge TTS hiện cần mạng, nên tắt trong chế độ hoàn toàn local cho tới khi có
+  giọng offline tương ứng. Báo rõ trạng thái, không tự chọn giọng sai ngôn ngữ.
+
+3. LUỒNG DÙNG CHUNG
+
+Nguồn (DOM, CC, OCR, ASR) → phát hiện ngôn ngữ nếu auto → tiền xử lý →
+dịch → hậu xử lý → trả kết quả cho bộ hiển thị hoặc giọng đọc.
+
+- Mọi nguồn gửi yêu cầu theo lô có ID: source_id, generation, source_kind,
+  source_lang, target_lang, blocks[{id, text}]. Block ảnh kèm polygon tọa độ
+  chuẩn hóa theo ảnh chụp. Cue video kèm start/end theo đồng hồ media nếu có.
+  Giữ text gốc phục vụ song ngữ, sửa bản dịch và xem lại.
+- Dùng một dịch vụ xử lý văn bản Python phía sau giao diện provider hiện có.
+  Desktop gọi trực tiếp. Extension gửi qua cầu nối hiện tại. Đọc config và
+  quy tắc ở cùng một nơi để tránh lệch hành vi giữa hai đường.
+- Dùng engine local đa ngôn ngữ hỗ trợ các cặp mục tiêu của dự án. Trước khi
+  chọn engine, xác minh model, giấy phép, khả năng chạy CPU/GPU và đo thử trên
+  máy đích. Phân biệt hỗ trợ dịch văn bản, OCR và ASR cho từng ngôn ngữ. Hiện
+  danh sách thực sự khả dụng thay vì suy ra từ danh sách UI.
+- Cache theo văn bản nguồn, cặp ngôn ngữ, model và phiên bản từ điển. Không
+  đưa kết quả của cặp ngôn ngữ hoặc phiên bản cũ lên màn hình. Dịch theo lô
+  nhỏ và ưu tiên vùng đang xem/cue hiện tại. Tác vụ ảnh và video không chặn UI.
+
+4. THAY CHỮ TRÊN ẢNH
+
+- Ảnh tĩnh: phát hiện chữ bằng OCR → nhóm các dòng thành block → giữ polygon
+  và thứ tự đọc → dịch theo block → tạo mask chữ → phục hồi nền quanh chữ →
+  vẽ chữ dịch vào vùng cũ. Làm trên bản sao của ảnh. Ưu tiên inpainting trên
+  mask nhỏ cho nền phức tạp, dùng màu nền lấy mẫu với nền phẳng. OCR confidence
+  thấp hoặc mask không đáng tin: hiển thị nhãn dịch cạnh vùng, không tự che sai.
+- Dùng font có glyph cho ngôn ngữ đích, xuống dòng theo kích thước thật và
+  giảm cỡ trong giới hạn dễ đọc. Nếu bản dịch dài, mở rộng vùng có kiểm soát
+  hoặc cho xem đầy đủ bằng tooltip/popup. Không cắt chữ âm thầm.
+- Khung live trên video: ưu tiên lớp phủ có nền che vừa đủ dòng gốc. Không
+  inpaint toàn cảnh từng frame. OCR định kỳ trong vùng chọn, so nội dung chữ
+  và vị trí giữa các mẫu. Không chờ toàn bộ ảnh đứng yên. Giới hạn một lượt
+  OCR đang chạy và một mẫu mới nhất đang chờ. Khi chữ biến mất, xóa overlay.
+- Bảo đảm ảnh đầu vào không chứa chính chữ dịch đang phủ. Ưu tiên lấy frame
+  nguồn với video/ảnh web. Với desktop, kiểm tra cơ chế loại cửa sổ phủ khỏi
+  vùng chụp hoặc chụp khi lớp phủ tạm được ẩn. Nếu đường chụp không bảo đảm,
+  báo giới hạn và chuyển về ô kết quả, tránh OCR lặp chữ dịch.
+- Đổi kích thước, kéo khung, scroll, zoom, đổi màn hình/DPI: ánh xạ lại block
+  theo đúng hệ tọa độ. Với ảnh web tính cả object-fit/crop. Bỏ kết quả từ ảnh
+  hoặc vị trí cũ. Giữ thao tác chuột xuyên lớp phủ khi người dùng xem video.
+- Nghiệm thu bằng một ảnh nền phẳng, một ảnh nền họa tiết, một ảnh nhiều dòng
+  và một cảnh chuyển động có cùng dòng phụ đề. Kiểm tra xem gốc, lưu ảnh, chữ
+  dài và Windows DPI 125%/150%. Bản demo phải thấy chữ đổi đúng vị trí, không
+  chỉ có bản dịch ở footer hoặc bubble cạnh ảnh.
+
+5. TỪ ĐIỂN CỤC BỘ VÀ HỌC TỪ LẦN SỬA
+
+Một file UTF-8 theo hồ sơ Windows, ví dụ
+%LOCALAPPDATA%\Tranlate\dictionary.json. Desktop và daemon dùng chung file.
+Đề xuất dữ liệu v1:
+
+{
+  "schema_version": 1,
+  "revision": 1,
+  "rules": [
+    {"id":"smile-vi","stage":"protect","source_lang":"*","target_lang":"vi",
+     "match":":)","replace":"mặt cười","boundary":"literal","enabled":true},
+    {"id":"oke-vi","stage":"post","source_lang":"*","target_lang":"vi",
+     "match":"oke","replace":"ô kê","boundary":"word","enabled":true}
+  ]
+}
+
+- pre chuẩn hóa văn bản nguồn. protect giữ ký hiệu/từ khóa và áp dụng bản dịch
+  cố định sau bước dịch. post sửa đầu ra của cặp ngôn ngữ tương ứng. Kiểm tra
+  placeholder còn đầy đủ; nếu model làm mất placeholder, dịch các đoạn chữ
+  quanh token rồi ghép token trở lại. Chuỗi chỉ có token được thay trực tiếp.
+- Dùng quy tắc literal/whole word với biên Unicode, so khớp chữ tiếng Việt
+  ở dạng NFC. Ưu tiên quy tắc theo đúng cặp ngôn ngữ, rồi cụm dài hơn. Mỗi
+  stage chạy một lượt, không khớp tiếp lên chính chuỗi vừa thay trong stage
+  đó. Không thay “oke” bên trong “token”. Kiểm thử riêng biên CJK.
+- Cho người dùng chỉnh bản dịch rồi chọn “Chỉ sửa lần này” hoặc “Ghi nhớ”.
+  Chỉ lưu khi chọn ghi nhớ. Nếu chưa xác định được từ/cụm người dùng muốn học,
+  lưu theo khớp nguyên câu hoặc để người dùng chọn cụm, không suy rộng từ một
+  lần sửa. Cho xem trước phạm vi, sửa/tắt/xóa quy tắc và xử lý xung đột.
+- Ghi file nguyên tử qua đầu mối ghi duy nhất hoặc có khóa liên tiến trình.
+  Kiểm tra schema, giữ bản hợp lệ gần nhất khi file hỏng. Tăng revision sau
+  khi lưu thành công và cập nhật cache. Không tự lưu lịch sử câu/video.
+- Nghiệm thu: “:)” → “mặt cười”, “oke” → “ô kê”, “token” giữ nguyên theo quy
+  tắc này. Không áp dụng hai quy tắc đích vi khi đổi sang đích khác. Sau khi
+  khởi động lại, desktop và extension phải cho cùng kết quả. Bản sửa đã lưu
+  phải áp dụng ở lần dịch kế tiếp, kể cả khi đã có kết quả cache.
+
+6. DOUYIN, BILIBILI VÀ MỞ RỘNG WEBSITE
+
+- Giữ adapter HTML5 chung. Thêm adapter theo site chỉ cho phần lấy cue và
+  định danh clip. Dùng trình phát đang hiển thị/đang chạy, không lấy video
+  xem trước. Với bài web như BBC/MIT, ưu tiên đọc đoạn trong DOM, xử lý theo
+  viewport và chèn bản dịch song ngữ.
+- Bilibili: kiểm thử CC thật và hardsub không CC. Khi có track đầy đủ, lấy
+  cue theo thời gian và dịch trước cửa sổ ngắn quanh vị trí đang xem. Gắn
+  cache track với video + phần phát (CID nếu lấy được) + track/ngôn ngữ.
+  Tua, chuyển phần và đổi track phải cập nhật đúng. Với OCR, lọc danmaku.
+- Douyin: kiểm thử ít nhất hai clip liên tiếp trong feed, một clip hardsub
+  và một clip chỉ tiếng. Nhận đổi clip qua phần tử video, nguồn/định danh
+  media và trạng thái phát. Mỗi lần đổi clip phải đặt lại vùng OCR tự dò.
+- Nguồn ưu tiên: CC → OCR → ASR local. Tránh đổi nguồn vì một khoảng trống
+  giữa hai cue. Hiện nguồn đang dùng để biết vì sao chậm. Khi tua, đổi clip
+  hoặc đổi ngôn ngữ, vô hiệu kết quả đang xử lý; khi pause, dừng phát giọng.
+- Lồng tiếng dùng câu đã hoàn tất hậu xử lý. Chỉ phát nếu còn đúng clip và
+  còn hữu ích theo thời gian video. Dùng các phần hiện có của tts.py để loại
+  câu hết hạn. Thử riêng giọng local và kiểm tra tiếng lồng không bị thu
+  ngược vào ASR; dùng nguồn âm theo tab nếu có.
+
+7. THỨ TỰ TRIỂN KHAI VÀ ĐIỀU KIỆN BÀN GIAO
+
+1) Làm lát cắt chạy được: ảnh tĩnh trong khung → OCR có tọa độ → dịch local →
+   thay chữ → lưu quy tắc → dịch lại. Kiểm thử ở đường mở app bình thường,
+   với key trống và ngắt mạng sau khi cài model. Soát không có cloud fallback.
+2) Dùng chung luồng cho ảnh web và phụ đề. Bổ sung lớp phủ live, đồng bộ và
+   adapter Douyin/Bilibili. Tách thời gian đọc cue/OCR, dịch và render.
+3) Kiểm thử ASR và lồng tiếng; báo rõ ngôn ngữ thiếu model hoặc giọng offline.
+   Dùng sẵn bài kiểm thử Python và Node của repo. Thêm kiểm thử cho rule/cache,
+   thay tọa độ, và kết quả cũ quay về sau khi tua/đổi clip.
+4) Chạy clip thật bằng quyền truy cập sẵn có; ghi OS/CPU/GPU, model, cặp ngôn
+   ngữ, nguồn CC/OCR/ASR, số cue, độ trễ p50/p95 và tỷ lệ bỏ/lặp. Đo từ thời
+   điểm chữ/tiếng gốc xuất hiện tới overlay và giọng đọc. Báo số câu của
+   đoạn cũ sau tua/đổi clip, mục tiêu 0. Tách kết quả mô phỏng và đo thật.
+5) Chỉ ghi “đã cải thiện Douyin/Bilibili” khi có kết quả trước/sau trên cùng
+   kịch bản hoặc có lỗi cụ thể tái hiện trước và đã xác nhận hết trên clip
+   thật. Nếu chưa có clip/đăng nhập, ghi phần chưa xác minh.
+
+Bàn giao code qua Start.cmd và extension hiện tại, hướng dẫn model local và
+cách thử từng chế độ. Nếu Tranlate.exe là bản người dùng chạy, xác định quy
+trình đóng gói và kiểm tra lại bản đóng gói trước khi đánh dấu hoàn tất.

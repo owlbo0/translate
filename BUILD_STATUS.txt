@@ -1,0 +1,39 @@
+TRANLATE — BẢN HỆ THỐNG MỘT TAB
+Ngày kiểm tra: 2026-10-23 (Asia/Saigon)
+
+ĐÃ TRIỂN KHAI
+- Extension Manifest V3: người dùng chọn tab qua biểu tượng extension.
+- TabCapture audio/video -> AudioWorklet PCM16 mono 16 kHz -> localhost có mã ghép nối ngẫu nhiên.
+- Trạng thái player và CC của cùng tab; OCR trên ảnh video của tab đó.
+- SourceRouter: CC > OCR > ASR cục bộ > Gemini audio; bỏ kết quả của nguồn đã bị thay thế.
+- Vosk streaming tiếng Trung: partial/final, reset khi đổi phiên; model đã cài trong models/.
+- Epoch: bỏ audio, văn bản và phản hồi API cũ khi tua/đổi clip; dừng TTS, xóa phụ đề cũ.
+- Pause giữ chữ đang xem, ngừng xử lý mới; resume tạo phiên mới.
+- Mất kết nối: dừng nhận và tự giải phóng capture, không chuyển sang thu loa.
+- Audio Gemini tối đa 15 request trong cửa sổ 60 giây của một phiên worker.
+- UI chọn “Một tab” mặc định; ẩn điều khiển loa/CDP không áp dụng.
+
+ĐÃ KIỂM TRA
+- 49 test Python và 13 subtests: PASS.
+- Kiểm tra cú pháp Python và toàn bộ JavaScript extension: PASS.
+- Vosk: nạp model thật, chạy PCM im lặng và reset recognizer: PASS.
+- Chromium thật với hai tab chứa video/âm thanh tự tạo:
+  âm nguồn 440 Hz; âm tab khác 1100 Hz; đã nhận đúng PCM, CC, ảnh và trạng thái player.
+  Kết quả chi tiết: tests/browser-capture-report.json.
+  Đã kiểm tra pause, seek và tự dừng capture khi receiver desktop đóng.
+- Kiểm tra giao diện tại 400/640/920/1280 px: PASS.
+- Harness mô phỏng: PASS; xem tests/report.md. Không dùng số mô phỏng làm benchmark thực tế.
+
+GIỚI HẠN CÒN LẠI
+- Chưa kiểm thử end-to-end trên tài khoản/video Douyin/Bilibili thật với Gemini API.
+- Chưa đo CER/độ chính xác hoặc độ trễ dịch trên giọng nói thật; Vosk nhỏ có thể nhận sai.
+- ASR cục bộ chỉ tự bật khi chọn nguồn zh-CN/zh-TW. Nguồn auto/ngôn ngữ khác dùng Gemini audio khi thiếu chữ.
+- player.js hiện dò video trong trang chính; video iframe cần bổ sung dò frame.
+- Đổi origin website có thể cần bấm kết nối lại để cấp activeTab cho trang mới.
+- Không có cơ chế trễ video để bù toàn bộ độ trễ ASR/dịch. Kết quả suy luận vẫn đến sau tiếng nói.
+- Engine dịch vẫn cần API key có quota; không chạy request dịch trả phí trong các kiểm thử trên.
+- Mode toàn bộ loa vẫn có thể thu cả ứng dụng khác và TTS.
+
+CÁCH MỞ
+Start.cmd -> Một tab -> Bắt đầu dịch -> Sao chép mã ghép nối.
+Cài extension theo tab-extension/HUONG_DAN.txt, sau đó kết nối trên đúng tab video.

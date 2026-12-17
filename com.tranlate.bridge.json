@@ -1,0 +1,10 @@
+{
+  "name": "com.tranlate.bridge",
+  "description": "Tranlate Local OCR & ASR Bridge Launcher",
+  "path": "D:\\obsidian\\tranlate\\native_host.cmd",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://apgogilgddhpfjeapddjngcjnibdbdbp/",
+    "chrome-extension://ohemlkiadbllppfnigiedllikheepdgp/"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "version": "1.0",
+  "description": "Bộ dữ liệu kịch bản kiểm thử thực tế cho công cụ dịch Douyin/Bilibili realtime",
+  "thresholds": {
+    "max_first_partial_latency_s": 0.8,
+    "max_commit_latency_s": 1.5,
+    "max_sync_error_ms": 300.0,
+    "max_stale_cues_after_seek": 0,
+    "max_discord_leaked_frames": 0,
+    "max_audio_requests_per_min": 15
+  },
+  "clips": [
+    {
+      "id": "bilibili_cc_seek",
+      "source": "bilibili",
+      "type": "cc_and_seek",
+      "description": "Video Bilibili có phụ đề CC JSON, kiểm thử tua tới/lui (seek) và tạm dừng (pause)",
+      "cc_cues": [
+        {"from": 0.0, "to": 1.8, "content": "大家好欢迎来到我的频道"},
+        {"from": 2.0, "to": 4.2, "content": "今天我们来测试实时字幕同步"},
+        {"from": 10.0, "to": 12.5, "content": "这一段是快进之后的最新内容"}
+      ],
+      "reference_zh": [
+        "大家好欢迎来到我的频道",
+        "这一段是快进之后的最新内容"
+      ],
+      "reference_vi": [
+        "Chào mọi người, chào mừng đến với kênh của tôi",
+        "Đoạn này là nội dung mới nhất sau khi tua nhanh"
+      ]
+    },
+    {
+      "id": "douyin_hardsub_danmaku",
+      "source": "douyin",
+      "type": "hardsub_and_danmaku",
+      "description": "Clip Douyin có hardsub phía dưới, danmaku bay phía trên và watermark @tài_khoản",
+      "frames": [
+        {
+          "t": 0.1,
+          "sub_text": "卧槽这也太厉害了吧",
+          "danmaku": ["666666", "前方高能预警"],
+          "watermark": "@抖音创作者 #搞笑"
+        },
+        {
+          "t": 0.25,
+          "sub_text": "卧槽这也太厉害了吧",
+          "danmaku": ["哈哈哈笑死", "太真实了"],
+          "watermark": "@抖音创作者 #搞笑"
+        },
+        {
+          "t": 1.5,
+          "sub_text": "别忘了点赞关注哦",
+          "danmaku": ["下次一定"],
+          "watermark": "@抖音创作者"
+        },
+        {
+          "t": 1.65,
+          "sub_text": "别忘了点赞关注哦",
+          "danmaku": ["下次一定"],
+          "watermark": "@抖音创作者"
+        }
+      ],
+      "reference_zh": [
+        "卧槽这也太厉害了吧",
+        "别忘了点赞关注哦"
+      ],
+      "reference_vi": [
+        "Vãi chưởng, cái này đỉnh quá vậy",
+        "Đừng quên nhấn thích và theo dõi nhé"
+      ]
+    },
+    {
+      "id": "speech_cut_sentence",
+      "source": "douyin",
+      "type": "streaming_partial_commit_overlap",
+      "description": "Câu nói dài liên tục không có phụ đề sẵn, kiểm thử bản dịch tạm (partial), nối biên (overlap 350ms) và chốt câu (commit)",
+      "duration_s": 5.2,
+      "reference_zh": [
+        "其实很多人不知道这个隐藏技巧可以节省大量时间"
+      ],
+      "reference_vi": [
+        "Thực ra rất nhiều người không biết mẹo ẩn này có thể giúp tiết kiệm rất nhiều thời gian"
+      ]
+    },
+    {
+      "id": "bgm_and_singing",
+      "source": "bilibili",
+      "type": "music_singing_hallucination",
+      "description": "Phân biệt nhạc nền thuần (bỏ qua), lời hát (gắn nhãn ♪) và lọc câu ảo giác âm lượng thấp (谢谢观看)",
+      "reference_zh": [
+        "♪ 风吹过山川湖海 ♪"
+      ],
+      "reference_vi": [
+        "♪ Gió thổi qua núi sông biển hồ"
+      ]
+    },
+    {
+      "id": "discord_crosstalk",
+      "source": "system_audio",
+      "type": "audio_isolation",
+      "description": "Discord.exe phát tiếng nói cùng lúc trình duyệt đang tạm dừng hoặc đang phát",
+      "reference_zh": [],
+      "reference_vi": []
+    }
+  ]
+}
